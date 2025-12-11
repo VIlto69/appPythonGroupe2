@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestion des Tickets</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    h1 { color: #333; }
+    .ticket { border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; border-radius: 5px; }
+    button { margin-right: 5px; }
+  </style>
+</head>
+<body>
+  <h1>Gestion des Tickets</h1>
+
+  <h2>Créer un ticket</h2>
+  <input id="title" placeholder="Titre" />
+  <br /><br />
+  <textarea id="description" placeholder="Description"></textarea>
+  <br /><br />
+  <button onclick="createTicket()">Créer</button>
+
+  <h2>Liste des tickets</h2>
+  <div id="tickets"></div>
+
+  <script>
+    const API_URL = "/tickets";
+
+
+    async function loadTickets() {
+      const res = await fetch(API_URL);
+      const data = await res.json();
+      const container = document.getElementById("tickets");
+      container.innerHTML = "";
+
+      data.forEach(ticket => {
+        const div = document.createElement("div");
+        div.className = "ticket";
+        div.innerHTML = `
+          <h3>${ticket.title} (ID: ${ticket.id})</h3>
+          <p>${ticket.description}</p>
+          <p><strong>Status:</strong> ${ticket.status}</p>
+          <button onclick="deleteTicket(${ticket.id})">Supprimer</button>
+          <button onclick="updateTicket(${ticket.id})">Mettre à jour</button>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    async function createTicket() {
+      const title = document.getElementById("title").value;
+      const description = document.getElementById("description").value;
+
+      await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, description })
+      });
+
+      loadTickets();
+    }
+
+    async function deleteTicket(id) {
+      await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+      loadTickets();
+    }
+
+    async function updateTicket(id) {
+      const newTitle = prompt("Nouveau titre :");
+      const newDescription = prompt("Nouvelle description :");
+      const newStatus = prompt("Nouveau statut (open/closed) :");
+
+      await fetch(`${API_URL}/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: newTitle, description: newDescription, status: newStatus })
+      });
+
+      loadTickets();
+    }
+
+    loadTickets();
+  </script>
+</body>
+</html>
